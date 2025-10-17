@@ -1,0 +1,97 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+
+local screenGui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+screenGui.ResetOnSpawn = true
+
+local frame = Instance.new("Frame", screenGui)
+frame.Size = UDim2.new(0,300,0,180)
+frame.Position = UDim2.new(0.5,-150,0.5,-90)
+frame.BackgroundColor3 = Color3.fromRGB(15,15,15)
+frame.BorderColor3 = Color3.fromRGB(255,255,255)
+frame.Active = true
+frame.Draggable = true
+frame.ClipsDescendants = true
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1,0,0,40)
+title.Position = UDim2.new(0,0,0,0)
+title.Text = "Auto Fist 3000"
+title.Font = Enum.Font.Arcade
+title.TextSize = 26
+title.TextColor3 = Color3.new(1,1,1)
+title.BackgroundTransparency = 1
+
+local toggleButton = Instance.new("TextButton", frame)
+toggleButton.Size = UDim2.new(0,220,0,60)
+toggleButton.Position = UDim2.new(0.5,-110,0.5,-30)
+toggleButton.Text = "OFF"
+toggleButton.Font = Enum.Font.Arcade
+toggleButton.TextSize = 24
+toggleButton.TextColor3 = Color3.new(1,1,1)
+toggleButton.BackgroundColor3 = Color3.fromRGB(30,30,30)
+toggleButton.BorderColor3 = Color3.fromRGB(255,255,255)
+
+local credits = Instance.new("TextLabel", frame)
+credits.Size = UDim2.new(1,0,0,20)
+credits.Position = UDim2.new(0,0,1,-20)
+credits.Text = "Made by Nullrush"
+credits.Font = Enum.Font.Arcade
+credits.TextSize = 18
+credits.TextColor3 = Color3.fromRGB(200,200,200)
+credits.BackgroundTransparency = 1
+
+local farmActive = false
+toggleButton.MouseButton1Click:Connect(function()
+    farmActive = not farmActive
+    toggleButton.Text = farmActive and "ON" or "OFF"
+end)
+
+local function getNearestTarget()
+    local char = player.Character
+    if not char or not char:FindFirstChild("HumanoidRootPart") then return nil end
+    local hrp = char.HumanoidRootPart
+
+    local nearest = nil
+    local shortestDist = math.huge
+
+    -- check all dummies
+    for _, obj in pairs(workspace:GetDescendants()) do
+        if obj.Name == "Weakest Dummy" then
+            local part = obj:FindFirstChildWhichIsA("BasePart")
+            if part then
+                local dist = (hrp.Position - part.Position).Magnitude
+                if dist < shortestDist then
+                    shortestDist = dist
+                    nearest = part
+                end
+            end
+        end
+    end
+
+    -- check all players
+    for _, p in pairs(Players:GetPlayers()) do
+        if p ~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+            local dist = (hrp.Position - p.Character.HumanoidRootPart.Position).Magnitude
+            if dist < shortestDist then
+                shortestDist = dist
+                nearest = p.Character.HumanoidRootPart
+            end
+        end
+    end
+
+    return nearest
+end
+
+RunService.RenderStepped:Connect(function()
+    if farmActive then
+        local char = player.Character
+        if char and char:FindFirstChild("HumanoidRootPart") then
+            local target = getNearestTarget()
+            if target then
+                char.HumanoidRootPart.CFrame = target.CFrame + Vector3.new(0 ,-7.5 ,-2.5)
+            end
+        end
+    end
+end)
